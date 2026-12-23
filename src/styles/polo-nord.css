@@ -55,12 +55,9 @@ h2 { font-size: 32px; line-height: 1; margin: 0; }
 .campo, legend { font-weight: 700; color: var(--inchiostro); }
 .campo { display: block; }
 .campo input { display: block; width: 100%; height: 46px; margin-top: 2px; padding: 8px 6px 2px; border: 0; border-bottom: 2px solid var(--inchiostro); border-radius: 0; background: #1c2a7812; color: var(--testo); font: 700 19px var(--macchina); }
-.corto input { width: 96px; }
+.campo input.corto { width: 96px; }
 .campo input[aria-invalid='true'] { border-color: var(--timbro); }
 small { display: block; font-size: 16px; font-weight: 400; color: var(--testo); margin-top: 4px; }
-.periodo summary { width: fit-content; color: var(--inchiostro); text-decoration: underline; text-underline-offset: 4px; }
-.periodo > :not(summary) { margin: 10px 0 0; }
-.periodo > .corto { margin-top: 22px; }
 fieldset { border: 0; margin: 0; padding: 0; }
 legend { padding: 0; margin-bottom: 8px; font-size: 20px; line-height: 1.2; }
 fieldset small { margin: -6px 0 8px; }
@@ -127,7 +124,13 @@ button:disabled { opacity: .7; cursor: wait; }
 
 .note { grid-area: 3 / 1 / auto / -1; display: grid; gap: 12px 64px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); font-size: 16px; line-height: 1.45; }
 .note p { margin: 0; }
-.note a { color: var(--cifra); width: fit-content; padding: 10px 0; }
+.github { display: inline-flex; align-items: center; gap: 12px; width: fit-content; min-height: 48px; padding: 8px 18px 8px 14px; border: 2px solid #fff; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+.github svg { flex: none; width: 26px; height: 26px; }
+@media (hover: hover) { .github:hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+.invito { margin-top: 22px; }
+.invito .secondario { margin-top: 8px; }
+.invito [role='status']:not(:empty) { margin-top: 8px; font-size: 16px; overflow-wrap: anywhere; }
 
 @media (max-width: 960px) {
   .pagina { display: flex; flex-direction: column; align-items: stretch; max-width: 640px; padding: 14px 14px 28px; gap: 20px; }
@@ -147,7 +150,6 @@ button:disabled { opacity: .7; cursor: wait; }
 }
 @media (max-width: 480px) {
   .due { gap: 20px 14px; }
-  .due.date { grid-template-columns: minmax(0, 1fr); }
   .foglio footer button { flex: 1 1 100%; }
   .ritiro { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .mini { width: 210px; margin: 4px auto 0; }

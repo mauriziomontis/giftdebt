@@ -15,11 +15,9 @@
   let nome = $state('');
   let cognome = $state('');
   let nascita = $state('');
-  let dalScelto = $state('');
-  let al = $state(oggi);
   let onesti = $state<number | null>(0);
   let avvisi = $state(true);
-  let periodoAperto = $state(false);
+  let invito = $state<'' | 'copiato' | 'manuale'>('');
   let risposte = $state(vuote());
   let errori = $state<Record<string, string>>({});
   let stato = $state<'attesa' | 'lavoro' | 'pronto'>('attesa');
@@ -29,8 +27,7 @@
 
   const nascitaOk = $derived(/^\d{4}-/.test(nascita) && nascita >= '1900-01-01' && nascita <= oggi);
   const accolta = $derived(nascitaOk && inPeriodo(nascita));
-  const dal = $derived(dalScelto && dalScelto > nascita ? dalScelto : nascita);
-  const credito = $derived(accolta ? calcolaCredito(nascita, dal, al, onesti ?? 0) : null);
+  const credito = $derived(accolta ? calcolaCredito(nascita, nascita, oggi, onesti ?? 0) : null);
   const diniego = $derived(nascitaOk && !accolta);
   const condivisibile = $derived(!!file && !!navigator.canShare?.({ files: [file] }));
   const browserInterno = /Instagram|FBAN|FBAV|FB_IAB/i.test(globalThis.navigator?.userAgent ?? '');
@@ -54,11 +51,7 @@
       if (!nome.trim()) e.nome = f.err.nome;
       if (!cognome.trim()) e.cognome = f.err.cognome;
       if (!nascitaOk) e.nascita = f.err.nascita;
-      else if (accolta) {
-        if (!al || al > oggi || al < dal) e.periodo = f.err.periodo;
-        else if (!credito?.credito) e.periodo = f.zero;
-        if (e.periodo) periodoAperto = true;
-      }
+      else if (accolta && !credito?.credito) e.onesti = f.zero;
     }
     if (p === 1) for (const d of domande) if (!risposte[d.id].length) e[d.id] = f.err.domanda;
     errori = e;
@@ -90,7 +83,7 @@
     if (nome.trim()) delete errori.nome;
     if (cognome.trim()) delete errori.cognome;
     if (nascitaOk) delete errori.nascita;
-    if (credito?.credito && al >= dal && al <= oggi) delete errori.periodo;
+    if (credito?.credito) delete errori.onesti;
   });
 
   function scegli(d: Domanda, i: number) {
@@ -107,11 +100,11 @@
       const { generaPdf } = await import('../lib/genera');
       const codice = [...crypto.getRandomValues(new Uint32Array(1))][0] % 100000;
       const blob = await generaPdf({
-        t, nascita, dal, al, oggi,
+        t, nascita, oggi, dal: nascita, al: oggi,
         nome: `${nome.trim()} ${cognome.trim()}`,
         avvisi: accolta && avvisi,
         protocollo: `URA-${oggi.slice(0, 4)}-${String(codice).padStart(5, '0')}`,
-        credito: credito ?? calcolaCredito(nascita, dal, al),
+        credito: credito ?? calcolaCredito(nascita, nascita, oggi),
         risposte: domande.map((d) => ({ etichetta: d.pdf, valore: risposte[d.id].map((i) => d.opzioni[i].pdf).join(', ') })),
       }, accolta);
       file = new File([blob], `${accolta ? t.pdf.file : t.pdf.fileDiniego}.pdf`, { type: 'application/pdf' });
@@ -133,10 +126,22 @@
     if (file) await navigator.share({ files: [file] }).catch(() => {});
   }
 
+  // Manda solo l'indirizzo del sito, mai i dati della pratica.
+  const indirizzo = location.origin + location.pathname;
+  async function invita() {
+    if (navigator.share) return navigator.share({ title: t.sito.titolo, text: f.invitaDomanda, url: indirizzo }).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(indirizzo);
+      invito = 'copiato';
+    } catch {
+      invito = 'manuale';
+    }
+  }
+
   function nuovo() {
-    nome = cognome = nascita = dalScelto = '';
-    avvisi = true; periodoAperto = false;
-    al = oggi; onesti = 0; risposte = vuote(); errori = {}; file = null;
+    nome = cognome = nascita = '';
+    avvisi = true; invito = '';
+    onesti = 0; risposte = vuote(); errori = {}; file = null;
     vai(0);
   }
 </script>
@@ -176,17 +181,9 @@
       {#if diniego}
         <p class="avviso">{f.fuori}</p>
       {:else}
-        <details class="periodo" bind:open={periodoAperto}>
-          <summary>{f.modificaPeriodo}</summary>
-          <div class="due date">
-            <label class="campo">{f.dal}<input type="date" value={dalScelto || nascita} onchange={(e) => (dalScelto = e.currentTarget.value)} min={nascita || '1900-01-01'} max={oggi} aria-invalid={!!errori.periodo} /></label>
-            <label class="campo">{f.al}<input type="date" bind:value={al} min={nascita || '1900-01-01'} max={oggi} aria-invalid={!!errori.periodo} /></label>
-          </div>
-          {@render errore('periodo')}
-          <label class="campo corto">{f.onesti}
-            <input type="number" inputmode="numeric" bind:value={onesti} min="0" max={credito?.anni ?? 120} />
-            <small>{f.onestiAiuto}</small></label>
-        </details>
+        <label class="campo">{f.onesti}
+          <input class="corto" type="number" inputmode="numeric" bind:value={onesti} min="0" max={credito?.anni ?? 120} aria-invalid={!!errori.onesti} aria-describedby="err-onesti" />
+          <small>{credito?.anni && onesti ? plurale(f.onestiSu, credito.anni, t.lingua) : f.onestiAiuto}</small>{@render errore('onesti')}</label>
       {/if}
     {:else if passo === 1}
       {#each domande as d (d.id)}
@@ -222,6 +219,11 @@
               <p>{accolta ? f.prontoTesto : f.prontoTestoDiniego}</p>
             </div>
             {#if browserInterno}<p class="avviso">{f.browserInterno}</p>{/if}
+            <div class="invito">
+              <p>{f.invitaDomanda}</p>
+              <button type="button" class="secondario" onclick={invita}>{f.invita}</button>
+              <p role="status">{invito === 'copiato' ? f.copiato : invito === 'manuale' ? indirizzo : ''}</p>
+            </div>
           {:else if accolta}
             <p class="riepilogo">{plurale(f.riepilogo, credito?.credito ?? 0, t.lingua)} {credito?.credito} {plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)}</p>
             <label class="spunta"><input type="checkbox" bind:checked={avvisi} />

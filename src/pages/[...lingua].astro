@@ -36,7 +36,7 @@ const repo = process.env.GITHUB_REPOSITORY;
         <link rel="canonical" href={assoluto(percorso(lingua))} />
         {altre.map((l) => <link rel="alternate" hreflang={l} href={assoluto(percorso(l))} />)}
         <meta property="og:url" content={assoluto(percorso(lingua))} />
-        <meta property="og:image" content={assoluto(`${base}/anteprime/${lingua}.png`)} />
+        <meta property="og:image" content={assoluto(`${base}/${lingua}.png`)} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />

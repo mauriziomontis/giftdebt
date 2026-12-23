@@ -54,11 +54,11 @@ Fino a circa 10 domande il certificato sta in una pagina.
 
 - `src/lib`: calcolo del credito, lettura del questionario
 - `src/i18n`: testi del sito e del PDF, un file per lingua
-- `public/anteprime`: immagini per le anteprime sui social
+- `public/*.png`: immagini per le anteprime sui social
 - `src/themes/polo-nord`: colori, grafica e layout del PDF
 - `src/components/Modulo.svelte`: il modulo
 
 
 ## Disclaimer 
 
-La webapp è stata implementate con l'ausilio di strumenti AI. Idee, architettura, orchestrazione e goliardia sono invece basate su HI (Human Intelligence).
+La webapp è stata implementata con l'ausilio di strumenti AI. Idee, architettura, orchestrazione e goliardia sono invece basate su HI (Human Intelligence).

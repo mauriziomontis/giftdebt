@@ -1,0 +1,32 @@
+{
+  "name": "giftdebt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.7",
+    "@fontsource/archivo-narrow": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/herr-von-muellerhoff": "^5.3.1",
+    "@fontsource/mrs-saint-delafield": "^5.3.1",
+    "@fontsource/old-standard-tt": "^5.3.1",
+    "astro": "^7.5.3",
+    "pdfmake": "^0.3.16",
+    "svelte": "^5.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

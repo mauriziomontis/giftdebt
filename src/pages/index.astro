@@ -1,0 +1,43 @@
+---
+import '@fontsource/archivo-narrow/latin-400.css';
+import '@fontsource/archivo-narrow/latin-700.css';
+import '@fontsource/archivo-narrow/latin-ext-700.css';
+import '@fontsource/courier-prime/latin-700.css';
+import '@fontsource/courier-prime/latin-ext-700.css';
+import '../styles/polo-nord.css';
+import Modulo from '../components/Modulo.svelte';
+import { lingue, questionario } from '../i18n';
+import { stemma } from '../themes/polo-nord/grafica';
+
+const t = lingue.it;
+const domande = questionario('it');
+const repo = process.env.GITHUB_REPOSITORY;
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.sito.titolo}</title>
+    <meta name="description" content={t.sito.descrizione} />
+    <meta property="og:title" content={t.sito.titolo} />
+    <meta property="og:description" content={t.sito.descrizione} />
+    <meta name="theme-color" content="#1c2a78" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/icona.svg`} />
+  </head>
+  <body>
+    <main class="pagina">
+      <div class="testata">
+        <Fragment set:html={stemma('#ffffff')} />
+        <h1>{t.sito.titolo}</h1>
+        <p>{t.sito.intro}</p>
+      </div>
+      <Modulo client:only="svelte" t={t} domande={domande} />
+      <div class="note">
+        <p><strong>{t.sito.goliardico}</strong></p>
+        <p>{t.sito.privacy}</p>
+        {repo && <a href={`https://github.com/${repo}`}>{t.sito.codice}</a>}
+      </div>
+    </main>
+  </body>
+</html>

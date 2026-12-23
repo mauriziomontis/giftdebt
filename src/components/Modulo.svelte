@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import Miniatura from './Miniatura.svelte';
   import type { Testi } from '../i18n/it';
   import type { Domanda } from '../lib/questionario';
   import { calcolaCredito, inPeriodo, oggiIso } from '../lib/credito';
@@ -18,6 +19,7 @@
   let al = $state(oggi);
   let onesti = $state<number | null>(0);
   let avvisi = $state(true);
+  let periodoAperto = $state(false);
   let risposte = $state(vuote());
   let errori = $state<Record<string, string>>({});
   let stato = $state<'attesa' | 'lavoro' | 'pronto'>('attesa');
@@ -55,6 +57,7 @@
       else if (accolta) {
         if (!al || al > oggi || al < dal) e.periodo = f.err.periodo;
         else if (!credito?.credito) e.periodo = f.zero;
+        if (e.periodo) periodoAperto = true;
       }
     }
     if (p === 1) for (const d of domande) if (!risposte[d.id].length) e[d.id] = f.err.domanda;
@@ -132,7 +135,7 @@
 
   function nuovo() {
     nome = cognome = nascita = dalScelto = '';
-    avvisi = true;
+    avvisi = true; periodoAperto = false;
     al = oggi; onesti = 0; risposte = vuote(); errori = {}; file = null;
     vai(0);
   }
@@ -162,28 +165,28 @@
     </header>
 
     {#if passo === 0}
+      <label class="campo">{f.nascita}
+        <input type="date" bind:value={nascita} min="1900-01-01" max={oggi} aria-invalid={!!errori.nascita} aria-describedby="err-nascita" />{@render errore('nascita')}</label>
       <div class="due">
         <label class="campo">{f.nome}
           <input type="text" bind:value={nome} maxlength="40" aria-invalid={!!errori.nome} aria-describedby="err-nome" />{@render errore('nome')}</label>
         <label class="campo">{f.cognome}
           <input type="text" bind:value={cognome} maxlength="40" aria-invalid={!!errori.cognome} aria-describedby="err-cognome" />{@render errore('cognome')}</label>
       </div>
-      <label class="campo">{f.nascita}
-        <input type="date" bind:value={nascita} min="1900-01-01" max={oggi} aria-invalid={!!errori.nascita} aria-describedby="err-nascita" />{@render errore('nascita')}</label>
       {#if diniego}
         <p class="avviso">{f.fuori}</p>
       {:else}
-        <fieldset aria-invalid={!!errori.periodo}>
-          <legend>{f.periodo}</legend>
-          <div class="due">
-            <label class="campo">{f.dal}<input type="date" value={dalScelto || nascita} onchange={(e) => (dalScelto = e.currentTarget.value)} min={nascita || '1900-01-01'} max={oggi} /></label>
-            <label class="campo">{f.al}<input type="date" bind:value={al} min={nascita || '1900-01-01'} max={oggi} /></label>
+        <details class="periodo" bind:open={periodoAperto}>
+          <summary>{f.modificaPeriodo}</summary>
+          <div class="due date">
+            <label class="campo">{f.dal}<input type="date" value={dalScelto || nascita} onchange={(e) => (dalScelto = e.currentTarget.value)} min={nascita || '1900-01-01'} max={oggi} aria-invalid={!!errori.periodo} /></label>
+            <label class="campo">{f.al}<input type="date" bind:value={al} min={nascita || '1900-01-01'} max={oggi} aria-invalid={!!errori.periodo} /></label>
           </div>
           {@render errore('periodo')}
-        </fieldset>
-        <label class="campo corto">{f.onesti}
-          <input type="number" inputmode="numeric" bind:value={onesti} min="0" max={credito?.anni ?? 120} />
-          <small>{f.onestiAiuto}</small></label>
+          <label class="campo corto">{f.onesti}
+            <input type="number" inputmode="numeric" bind:value={onesti} min="0" max={credito?.anni ?? 120} />
+            <small>{f.onestiAiuto}</small></label>
+        </details>
       {/if}
     {:else if passo === 1}
       {#each domande as d (d.id)}
@@ -191,9 +194,13 @@
           <legend>{d.testo}</legend>
           {#if d.tipo === 'multipla'}<small>{f.multipla}</small>{/if}
           {#if d.tipo === 'scala'}
-            <input type="range" min="0" max={d.opzioni.length - 1} value={risposte[d.id][0]} aria-label={d.testo}
-              aria-valuetext={d.opzioni[risposte[d.id][0]].testo} oninput={(e) => scegli(d, Number(e.currentTarget.value))} />
             <output>{d.opzioni[risposte[d.id][0]].testo}</output>
+            <div class="scala">
+              <input type="range" min="0" max={d.opzioni.length - 1} value={risposte[d.id][0]} aria-label={d.testo}
+                aria-valuetext={d.opzioni[risposte[d.id][0]].testo} oninput={(e) => scegli(d, Number(e.currentTarget.value))} />
+              <div class="tacche" aria-hidden="true">{#each d.opzioni as _, i (i)}<span></span>{/each}</div>
+              <div class="estremi" aria-hidden="true"><span>{d.opzioni[0].testo}</span><span>{d.opzioni.at(-1)?.testo}</span></div>
+            </div>
           {:else}
             <div class="scelte">
               {#each d.opzioni as o, i (i)}
@@ -204,19 +211,26 @@
           {@render errore(d.id)}
         </fieldset>
       {/each}
-    {:else if stato === 'pronto'}
-      <div class="esito" role="status">
-        <p class="timbro" class:no={!accolta}>{accolta ? f.timbro : f.timbroNo}</p>
-        <h3>{f.pronto}</h3>
-        <p>{accolta ? f.prontoTesto : f.prontoTestoDiniego}</p>
-        {#if browserInterno}<p class="avviso">{f.browserInterno}</p>{/if}
-      </div>
-    {:else if accolta}
-      <p class="riepilogo">{plurale(f.riepilogo, credito?.credito ?? 0, t.lingua)} <b>{credito?.credito}</b> {plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)}</p>
-      <label class="spunta"><input type="checkbox" bind:checked={avvisi} />
-        <span><b>{f.avvisi}</b><small>{f.avvisiAiuto}</small></span></label>
     {:else}
-      <p class="avviso">{f.fuori}</p>
+      <div class="ritiro">
+        <Miniatura {t} nome={`${nome.trim()} ${cognome.trim()}`} credito={credito?.credito ?? 0}
+          etichetta={plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)} {accolta} {avvisi} timbrata={stato === 'pronto'} />
+        <div>
+          {#if stato === 'pronto'}
+            <div role="status">
+              <h3>{f.pronto}</h3>
+              <p>{accolta ? f.prontoTesto : f.prontoTestoDiniego}</p>
+            </div>
+            {#if browserInterno}<p class="avviso">{f.browserInterno}</p>{/if}
+          {:else if accolta}
+            <p class="riepilogo">{plurale(f.riepilogo, credito?.credito ?? 0, t.lingua)} {credito?.credito} {plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)}</p>
+            <label class="spunta"><input type="checkbox" bind:checked={avvisi} />
+              <span><b>{f.avvisi}</b><small>{f.avvisiAiuto}</small></span></label>
+          {:else}
+            <p class="avviso">{f.fuori}</p>
+          {/if}
+        </div>
+      </div>
     {/if}
 
     {@render errore('pdf')}
@@ -231,5 +245,6 @@
         {#if passo > 0}<button type="button" class="secondario" onclick={() => vai(diniego ? 0 : passo - 1)}>{f.indietro}</button>{/if}
       {/if}
     </footer>
+    {#if passo === 0}<p class="garanzia">{f.garanzia}</p>{/if}
   </form>
 </div>

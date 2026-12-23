@@ -4,6 +4,7 @@ import '@fontsource/archivo-narrow/latin-700.css';
 import '@fontsource/archivo-narrow/latin-ext-700.css';
 import '@fontsource/courier-prime/latin-700.css';
 import '@fontsource/courier-prime/latin-ext-700.css';
+import '@fontsource/old-standard-tt/latin-700.css';
 import '../styles/polo-nord.css';
 import Modulo from '../components/Modulo.svelte';
 import { lingue, nomi, questionario, type Lingua } from '../i18n';
@@ -49,7 +50,10 @@ const repo = process.env.GITHUB_REPOSITORY;
     <main class="pagina">
       <div class="testata">
         <nav class="lingue" aria-label={t.sito.scegliLingua}>
-          {altre.map((l) => <a href={percorso(l)} lang={l} aria-current={l === lingua ? 'page' : undefined}>{nomi[l]}</a>)}
+          <details>
+            <summary>{nomi[lingua]}</summary>
+            <ul>{altre.map((l) => <li><a href={percorso(l)} lang={l} aria-current={l === lingua ? 'page' : undefined}>{nomi[l]}</a></li>)}</ul>
+          </details>
         </nav>
         <Fragment set:html={stemma('#ffffff')} />
         <h1>{t.sito.titolo}</h1>

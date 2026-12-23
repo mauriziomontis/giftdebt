@@ -1,8 +1,12 @@
 import it from './it';
+import en from './en';
+import es from './es';
+import es419 from './es-419';
 import { leggiQuestionario, confrontaLingue, type Domanda } from '../lib/questionario';
 
-/** Per aggiungere una lingua: un file qui e uno in content/questionari. */
-export const lingue = { it } as const;
+/** Per aggiungere una lingua: un file qui, uno in content/questionari e un'immagine in public/anteprime. */
+export const lingue = { it, en, es, 'es-419': es419 };
+export const nomi: Record<keyof typeof lingue, string> = { it: 'Italiano', en: 'English', es: 'Español (España)', 'es-419': 'Español (Latam)' };
 export type Lingua = keyof typeof lingue;
 
 const sorgenti = import.meta.glob('../content/questionari/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;

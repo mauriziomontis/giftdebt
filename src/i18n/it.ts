@@ -1,4 +1,4 @@
-/** Tutti i testi in italiano. Le altre lingue avranno un file con la stessa forma. */
+/** Testi in italiano. Le altre lingue hanno un file con la stessa forma. */
 const it = {
   lingua: 'it-IT',
   sito: {
@@ -11,7 +11,7 @@ const it = {
     tabelloneFuori: 'Fuori dal periodo tutelato',
     privacy: 'I dati che inserisci non lasciano il tuo dispositivo: il PDF nasce nel tuo browser e, chiusa la pagina, sparisce tutto. Il sito è ospitato su GitHub Pages, che può registrare gli indirizzi IP dei visitatori per motivi di sicurezza.',
     goliardico: 'Sito goliardico. Il documento non ha alcun valore legale, l\'ufficio non esiste e le renne non rispondono al telefono.',
-    codice: 'Codice sorgente',
+    codice: 'Codice sorgente', scegliLingua: 'Lingua',
   },
   form: {
     passi: ['Richiedente', 'Istruttoria', 'Ritiro'],
@@ -22,15 +22,15 @@ const it = {
     onestiAiuto: 'Capita. Li togliamo dal conto.',
     multipla: 'Puoi sceglierne più di uno',
     avanti: 'Avanti', indietro: 'Indietro',
-    tagliando: 'Nome del parente debitore (facoltativo)',
-    tagliandoAiuto: 'Compare sul tagliando da staccare e consegnare.',
+    avvisi: 'Aggiungi una pagina di avvisi da ritagliare',
+    avvisiAiuto: 'Cinque avvisi di regalo arretrato, senza destinatario: consegnali a chi vuoi.',
     scarica: 'Scarica il certificato', scaricaDiniego: 'Scarica il diniego',
     preparo: 'Timbro in corso…', condividi: 'Condividi il PDF', nuovo: 'Nuova pratica',
     pronto: 'Pratica protocollata',
-    prontoTesto: 'Il PDF è tra i tuoi download. Stampalo, firmalo e consegna il tagliando al debitore.',
+    prontoTesto: 'Il PDF è tra i tuoi download. Stampalo, firmalo e portalo a tavola.',
     prontoTestoDiniego: 'Il PDF è tra i tuoi download. Ti resta la possibilità di nascere meglio.',
     timbro: 'PROTOCOLLATO', timbroNo: 'RESPINTO',
-    riepilogo: 'Ti spettano',
+    riepilogo: { one: 'Ti spetta', other: 'Ti spettano' },
     fuori: 'Tuteliamo chi è nato dal 15 dicembre al 6 gennaio. Per te c\'è comunque un documento ufficiale: il diniego.',
     zero: 'Con questi dati non risultano arretrati: controlla il periodo e gli anni con due regali.',
     browserInterno: 'Se il download non parte, apri questa pagina in Safari o Chrome.',
@@ -66,13 +66,14 @@ const it = {
     timbroCentro: 'VISTO', timbroCredito: 'CREDITO ACCERTATO', timbroNo: 'RESPINTO',
     data: 'Polo Nord, {data}',
     tagliando: {
-      stacca: 'Staccare e consegnare al debitore', titolo: 'Avviso di regalo arretrato', anonimo: 'Gentile parente',
-      caro: 'Gentile {nome}',
+      ritaglia: 'Ritagliare lungo le linee tratteggiate e consegnare ai responsabili', titolo: 'Avviso di regalo arretrato',
+      saluto: 'Gentile parente o amico/a, ',
       testo: {
-        one: 'risulta a tuo carico 1 regalo arretrato a favore di {chi}. Ti invitiamo a regolarizzare la posizione entro il prossimo compleanno. La carta natalizia non sarà accettata.',
-        other: 'risultano a tuo carico {n} regali arretrati a favore di {chi}. Ti invitiamo a regolarizzare la posizione entro il prossimo compleanno. La carta natalizia non sarà accettata.',
+        one: 'risulta ancora dovuto 1 regalo arretrato a favore di {chi}. Ti invitiamo a fare la tua parte entro il prossimo compleanno. La carta natalizia non sarà accettata.',
+        other: 'risultano ancora dovuti {n} regali arretrati a favore di {chi}. Ti invitiamo a fare la tua parte entro il prossimo compleanno. La carta natalizia non sarà accettata.',
       },
       casella: ['Pago subito', 'Pago a rate', 'Porto le lasagne'],
+      disclaimer: 'Avviso goliardico, privo di qualsiasi valore legale.',
     },
     disclaimer: 'Documento goliardico, privo di qualsiasi valore legale. Ufficio, norme, firme e timbri sono inventati.',
     diniego: {

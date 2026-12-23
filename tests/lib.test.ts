@@ -42,6 +42,10 @@ describe('questionario', () => {
     [ok + ok, /già usato/],
     ['## X\nid: a\nciao\n- a\n- b', /riga 3: riga non riconosciuta/],
   ])('segnala gli errori con la riga', (md, msg) => expect(() => leggiQuestionario(md, 'it.md')).toThrow(msg));
+  it.each(['en', 'es', 'es-419'])('%s ha le stesse domande dell\'italiano', (l) => {
+    const leggi = (x: string) => leggiQuestionario(readFileSync(`src/content/questionari/${x}.md`, 'utf8'), `${x}.md`);
+    expect(() => confrontaLingue(leggi('it'), leggi(l), `${l}.md`)).not.toThrow();
+  });
   it('segnala le traduzioni disallineate', () => {
     expect(() => confrontaLingue(leggiQuestionario(ok), leggiQuestionario(ok + '- Tre'), 'en.md')).toThrow(/en\.md, domanda 1/);
   });

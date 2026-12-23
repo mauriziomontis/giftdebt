@@ -53,7 +53,7 @@ export function timbroTondo(giro: string, centro: string, sotto: string, font: s
     <defs><path id="giro" d="M80 80m-58 0a58 58 0 1 1 116 0a58 58 0 1 1 -116 0"/></defs>
     <g transform="rotate(-14 80 80)" opacity="0.82">
       <g fill="none" stroke="${c.inchiostro}"><circle cx="80" cy="80" r="74" stroke-width="3"/><circle cx="80" cy="80" r="69" stroke-width="0.9"/><circle cx="80" cy="80" r="49" stroke-width="1.4"/></g>
-      <text font-family="${font}" font-weight="bold" font-size="12.5" fill="${c.inchiostro}"><textPath xlink:href="#giro" href="#giro" textLength="362">${giro}</textPath></text>
+      <text font-family="${font}" font-weight="bold" font-size="${n((12.5 * 41) / Math.max(41, giro.length))}" fill="${c.inchiostro}"><textPath xlink:href="#giro" href="#giro" textLength="362">${giro}</textPath></text>
       <text x="80" y="84" text-anchor="middle" font-family="${font}" font-weight="bold" font-size="25" fill="${c.inchiostro}">${centro}</text>
       <text x="80" y="100" text-anchor="middle" font-family="${font}" font-size="11" fill="${c.inchiostro}">${sotto}</text>
       <path d="M50 60h60M50 107h60" stroke="${c.inchiostro}" stroke-width="1"/>
@@ -66,7 +66,7 @@ export function timbroRiquadro(testo: string, sotto: string, font: string, largo
     <g transform="rotate(-8 ${m} 50)" opacity="0.8">
       <rect x="10" y="22" width="${largo - 20}" height="56" rx="4" fill="none" stroke="${c.timbro}" stroke-width="3.2"/>
       <rect x="15" y="27" width="${largo - 30}" height="46" rx="2" fill="none" stroke="${c.timbro}" stroke-width="0.9"/>
-      <text x="${m}" y="52" text-anchor="middle" font-family="${font}" font-weight="bold" font-size="22" fill="${c.timbro}">${testo}</text>
+      <text x="${m}" y="52" text-anchor="middle" font-family="${font}" font-weight="bold" font-size="${n(Math.min(22, ((largo - 44) * 2) / testo.length))}" fill="${c.timbro}">${testo}</text>
       <text x="${m}" y="67" text-anchor="middle" font-family="${font}" font-size="11.5" fill="${c.timbro}">${sotto}</text>
     </g></svg>`;
 }

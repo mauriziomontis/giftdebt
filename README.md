@@ -26,7 +26,8 @@ Indirizzo del sito e link al codice si ricavano dal repository: non c'è nulla d
 
 ## Cambiare le domande
 
-Le domande stanno in `src/content/questionari/it.md`:
+Le domande stanno in `src/content/questionari/`, un file per lingua (`it.md`, `en.md`, `es.md`, `es-419.md`).
+Una domanda nuova va aggiunta in tutti i file, nella stessa posizione:
 
 ```md
 ## Era davvero più grande?
@@ -47,12 +48,13 @@ pdf: Maggiore dimensione del regalo
 | `- a => b` | Opzione `a` nel modulo, `b` nel PDF |
 
 Un errore nel file ferma la build e indica la riga. Il sito già online resta com'è.
-Fino a circa 7 domande il PDF sta in una pagina; oltre, il tagliando passa sulla seconda.
+Fino a circa 10 domande il certificato sta in una pagina.
 
 ## Struttura
 
 - `src/lib`: calcolo del credito, lettura del questionario
-- `src/i18n`: testi del sito e del PDF
+- `src/i18n`: testi del sito e del PDF, un file per lingua
+- `public/anteprime`: immagini per le anteprime sui social
 - `src/themes/polo-nord`: colori, grafica e layout del PDF
 - `src/components/Modulo.svelte`: il modulo
 

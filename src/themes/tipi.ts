@@ -11,7 +11,8 @@ export interface Pratica {
   oggi: string;
   credito: Credito;
   risposte: { etichetta: string; valore: string }[];
-  debitore: string;
+  /** Aggiunge la pagina di avvisi da ritagliare. */
+  avvisi: boolean;
 }
 
 /** Un tema riceve i dati già pronti e decide solo l'aspetto del documento. */

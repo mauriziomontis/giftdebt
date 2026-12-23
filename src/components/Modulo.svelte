@@ -17,7 +17,7 @@
   let dalScelto = $state('');
   let al = $state(oggi);
   let onesti = $state<number | null>(0);
-  let debitore = $state('');
+  let avvisi = $state(true);
   let risposte = $state(vuote());
   let errori = $state<Record<string, string>>({});
   let stato = $state<'attesa' | 'lavoro' | 'pronto'>('attesa');
@@ -106,7 +106,7 @@
       const blob = await generaPdf({
         t, nascita, dal, al, oggi,
         nome: `${nome.trim()} ${cognome.trim()}`,
-        debitore: debitore.trim(),
+        avvisi: accolta && avvisi,
         protocollo: `URA-${oggi.slice(0, 4)}-${String(codice).padStart(5, '0')}`,
         credito: credito ?? calcolaCredito(nascita, dal, al),
         risposte: domande.map((d) => ({ etichetta: d.pdf, valore: risposte[d.id].map((i) => d.opzioni[i].pdf).join(', ') })),
@@ -131,7 +131,8 @@
   }
 
   function nuovo() {
-    nome = cognome = nascita = dalScelto = debitore = '';
+    nome = cognome = nascita = dalScelto = '';
+    avvisi = true;
     al = oggi; onesti = 0; risposte = vuote(); errori = {}; file = null;
     vai(0);
   }
@@ -211,10 +212,9 @@
         {#if browserInterno}<p class="avviso">{f.browserInterno}</p>{/if}
       </div>
     {:else if accolta}
-      <p class="riepilogo">{f.riepilogo} <b>{credito?.credito}</b> {plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)}</p>
-      <label class="campo">{f.tagliando}
-        <input type="text" bind:value={debitore} maxlength="40" />
-        <small>{f.tagliandoAiuto}</small></label>
+      <p class="riepilogo">{plurale(f.riepilogo, credito?.credito ?? 0, t.lingua)} <b>{credito?.credito}</b> {plurale(t.sito.tabellone, credito?.credito ?? 0, t.lingua)}</p>
+      <label class="spunta"><input type="checkbox" bind:checked={avvisi} />
+        <span><b>{f.avvisi}</b><small>{f.avvisiAiuto}</small></span></label>
     {:else}
       <p class="avviso">{f.fuori}</p>
     {/if}

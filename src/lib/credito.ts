@@ -17,7 +17,7 @@ const valida = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso);
 /** Dal 15 dicembre al 6 gennaio, estremi inclusi. */
 export function inPeriodo(nascita: string): boolean {
   const mmgg = nascita.slice(5);
-  return valida(nascita) && (mmgg >= '12-15' || mmgg <= '01-06');
+  return valida(nascita) && (mmgg >= '12-12' || mmgg <= '01-12');
 }
 
 export function compleanni(nascita: string, dal: string, al: string): number {
